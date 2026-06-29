@@ -4,63 +4,72 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>טלדור — אולם התצוגה</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;700;900&display=swap" rel="stylesheet">
+<meta name="description" content="אולם התצוגה של טלדור — סיור דיגיטלי בעולם דלתות הפולימר: עיצוב נקי, התאמה אישית ואיכות ירוקה שמחזיקה שנים. בואו לבקר.">
+<meta name="theme-color" content="#0a0a0a">
 <style>
-  :root{ --bg:#0a0a0a; --gold:#c9a24b; --muted:#9a9a9a; }
+  @font-face{font-family:'NarkissBlock';src:url('assets/fonts/NarkissBlock-Regular.woff2') format('woff2'),url('assets/fonts/NarkissBlock-Regular.woff') format('woff');font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:'NarkissBlock';src:url('assets/fonts/NarkissBlock-Bold.woff2') format('woff2'),url('assets/fonts/NarkissBlock-Bold.woff') format('woff');font-weight:700;font-style:normal;font-display:swap}
+  :root{
+    --bg:#0d0e10;          /* near-black */
+    --blue:#0090c8;        /* brand blue (accent) */
+    --blue-bright:#00a8d8;
+    --blue-light:#7ad6f5;  /* light azure — readable labels on dark */
+    --blue-deep:#004080;
+    --gray:#9aa1a8;
+    --line:rgba(255,255,255,.14);
+  }
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{height:100%;overflow:hidden}
-  body{font-family:'Heebo',system-ui,sans-serif;background:var(--bg);color:#fff;-webkit-font-smoothing:antialiased;position:fixed;inset:0}
+  body{font-family:'NarkissBlock','Arial Hebrew',system-ui,sans-serif;background:var(--bg);color:#fff;-webkit-font-smoothing:antialiased;position:fixed;inset:0}
 
   #seq{position:fixed;inset:0;display:block;background:#000;z-index:1}
   .veil{position:fixed;inset:0;z-index:2;pointer-events:none;
-    background:linear-gradient(to top,rgba(0,0,0,.74),transparent 40%),
-               linear-gradient(to left,rgba(0,0,0,.42),transparent 55%),
-               radial-gradient(120% 120% at 50% 0%,transparent 60%,rgba(0,0,0,.38));}
+    background:linear-gradient(to top,rgba(8,10,12,.78),transparent 42%),
+               linear-gradient(to left,rgba(8,10,12,.42),transparent 55%),
+               radial-gradient(120% 120% at 50% 0%,transparent 58%,rgba(8,10,12,.4));}
 
   /* Loader */
   #loader{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;transition:opacity .7s ease}
   #loader.hide{opacity:0;pointer-events:none}
-  .mark{width:60px;height:60px;border:1.5px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center}
-  .mark::after{content:"";width:16px;height:21px;border:1.5px solid var(--gold);border-radius:5px 5px 2px 2px;border-bottom:none;margin-top:9px}
-  .load-name{font-weight:300;letter-spacing:.55em;font-size:13px;color:#cfcfcf;padding-right:.55em}
+  #loader .logo{width:150px;opacity:.96}
   .lbar{width:200px;height:2px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden}
-  .lbar i{display:block;height:100%;width:0;background:var(--gold)}
-  .lpct{font-size:11px;color:var(--muted);letter-spacing:.2em}
+  .lbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue-bright),var(--blue-deep))}
+  .lpct{font-size:11px;color:var(--gray);letter-spacing:.25em}
 
   /* Topbar */
-  .topbar{position:fixed;top:0;right:0;left:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:22px 40px;mix-blend-mode:difference}
-  .topbar .brand{font-weight:500;letter-spacing:.38em;font-size:15px;padding-right:.38em}
-  .topbar .hint{font-size:11px;letter-spacing:.3em;color:#fff;opacity:.7}
-  .topbar .hint b{font-weight:400}
+  .topbar{position:fixed;top:0;right:0;left:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:22px 40px}
+  .topbar .brand{height:26px}
+  .topbar .hint{font-size:11px;letter-spacing:.28em;color:#fff;opacity:.75}
+  .topbar .hint b{font-weight:700;color:var(--blue-bright)}
 
   /* Panels */
   #panels{position:fixed;inset:0;z-index:10;pointer-events:none}
-  .panel{position:absolute;bottom:13vh;right:7vw;max-width:560px;opacity:0;transform:translateY(34px);transition:opacity .85s ease,transform .85s ease}
+  .panel{position:absolute;bottom:13vh;right:7vw;max-width:580px;opacity:0;transform:translateY(34px);transition:opacity .85s ease,transform .85s ease}
   .panel.active{opacity:1;transform:none;pointer-events:auto}
-  .panel .idx{font-size:13px;font-weight:500;letter-spacing:.3em;color:var(--gold);opacity:.9;margin-bottom:14px}
-  .panel .kicker{font-size:12px;letter-spacing:.45em;font-weight:500;color:var(--gold);margin-bottom:18px;padding-right:.45em}
-  .panel h1{font-size:clamp(42px,7.5vw,100px);font-weight:200;line-height:.98;letter-spacing:-.01em}
-  .panel .lead{margin-top:24px;max-width:470px;font-size:clamp(15px,1.9vw,19px);font-weight:300;line-height:1.7;color:#ececec;opacity:.92}
-  .panel .cta{display:inline-block;margin-top:30px;padding:15px 44px;border:1px solid var(--gold);border-radius:40px;color:var(--gold);text-decoration:none;font-size:14px;letter-spacing:.18em;transition:.35s}
-  .panel .cta:hover{background:var(--gold);color:#0a0a0a}
-  .panel .meta{margin-top:34px;display:flex;gap:38px;flex-wrap:wrap;color:var(--muted);font-size:14px;font-weight:300}
-  .panel .meta b{display:block;color:#fff;font-weight:400;margin-bottom:5px;letter-spacing:.18em;font-size:11px}
+  .panel .idx{font-size:13px;font-weight:700;letter-spacing:.3em;color:var(--blue-light);opacity:1;margin-bottom:14px;text-shadow:0 1px 10px rgba(0,0,0,.55)}
+  .panel .kicker{font-size:13px;letter-spacing:.34em;font-weight:700;color:var(--blue-light);margin-bottom:18px;text-shadow:0 1px 10px rgba(0,0,0,.55)}
+  .panel h1{font-size:clamp(40px,7vw,92px);font-weight:700;line-height:1.02;letter-spacing:0}
+  .panel .logo-title{width:clamp(230px,32vw,380px);margin-bottom:8px}
+  .panel .lead{margin-top:24px;max-width:480px;font-size:clamp(15px,1.9vw,19px);font-weight:400;line-height:1.75;color:#eef1f3;opacity:.94}
+  .panel .cta{display:inline-flex;align-items:center;gap:10px;margin-top:30px;padding:15px 40px;border:1px solid var(--blue);border-radius:40px;color:#fff;background:linear-gradient(90deg,rgba(0,144,200,.16),rgba(0,64,128,.16));text-decoration:none;font-size:15px;font-weight:700;letter-spacing:.04em;transition:.35s}
+  .panel .cta:hover{background:var(--blue);border-color:var(--blue)}
+  .panel .branches{margin-top:30px;display:flex;gap:34px 40px;flex-wrap:wrap;color:var(--gray);font-size:14.5px;font-weight:400;line-height:1.5}
+  .panel .branches b{display:block;color:#fff;font-weight:700;margin-bottom:6px;letter-spacing:.12em;font-size:12px}
+  .panel .branches span[dir=ltr]{unicode-bidi:isolate}
 
   /* Rail */
   #rail{position:fixed;top:50%;left:36px;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;gap:18px}
-  .dot{display:flex;align-items:center;gap:12px;cursor:pointer;opacity:.5;transition:opacity .4s}
+  .dot{display:flex;align-items:center;gap:12px;cursor:pointer;opacity:.45;transition:opacity .4s}
   .dot.on{opacity:1}
-  .dot .num{font-size:11px;letter-spacing:.15em;color:#fff;width:20px}
+  .dot .num{font-size:11px;letter-spacing:.12em;color:#fff;width:20px;font-weight:700}
   .dot .bar{position:relative;width:44px;height:2px;background:rgba(255,255,255,.22);border-radius:2px;overflow:hidden}
-  .dot .bar i{position:absolute;inset:0;width:0;background:var(--gold)}
+  .dot .bar i{position:absolute;inset:0;width:0;background:var(--blue-bright)}
   .dot.on .bar{background:rgba(255,255,255,.4)}
   @media(max-width:640px){#rail{left:16px;gap:12px}.dot .bar{width:28px}.panel{right:6vw;left:6vw;max-width:none}}
 
-  .scrollcue{position:fixed;bottom:34px;left:50%;transform:translateX(-50%);z-index:40;display:flex;flex-direction:column;align-items:center;gap:9px;color:#cdcdcd;font-size:11px;letter-spacing:.3em;transition:opacity .5s}
+  .scrollcue{position:fixed;bottom:34px;left:50%;transform:translateX(-50%);z-index:40;display:flex;flex-direction:column;align-items:center;gap:9px;color:#cdd2d6;font-size:11px;letter-spacing:.3em;transition:opacity .5s}
   .scrollcue.gone{opacity:0;pointer-events:none}
-  .scrollcue span{width:1px;height:40px;background:linear-gradient(#cdcdcd,transparent);animation:drop 1.8s infinite}
+  .scrollcue span{width:1px;height:40px;background:linear-gradient(var(--blue-bright),transparent);animation:drop 1.8s infinite}
   @keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}50.1%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 </style>
 </head>
@@ -70,7 +79,7 @@
 <div class="veil"></div>
 
 <div class="topbar">
-  <div class="brand">טלדור</div>
+  <img class="brand" src="assets/logo-white.svg" alt="טלדור">
   <div class="hint"><b>גלול</b> · כל גלילה שוט שלם</div>
 </div>
 
@@ -80,80 +89,63 @@
   <div class="panel active" data-i="0">
     <div class="kicker">אולם התצוגה</div>
     <h1>טלדור</h1>
-    <p class="lead">סיור באולם התצוגה של טלדור. כל גלילה מנגנת שוט שלם ולוקחת אתכם צעד אחד עמוק יותר אל תוך החלל.</p>
+    <p class="lead">ברוכים הבאים לסיור באולם התצוגה של טלדור — עולם של דלתות פולימר בעיצוב נקי ואיכות שמחזיקה שנים. כל גלילה לוקחת אתכם צעד אחד עמוק יותר אל תוך החלל.</p>
   </div>
   <div class="panel" data-i="1">
-    <div class="idx">01</div>
-    <div class="kicker">ברוכים הבאים</div>
-    <h1>חלל שמזמין<br>אתכם פנימה</h1>
-    <p class="lead">פינת אירוח רכה, אור מדויק ואווירה נקייה. כאן מתיישבים בנחת ומתחילים להכיר את עולם הדלתות שלנו.</p>
+    <div class="idx">01</div><div class="kicker">ברוכים הבאים</div><h1>חלל שמזמין<br>אתכם פנימה</h1>
+    <p class="lead">פינת אירוח רכה, אור מדויק ואווירה נקייה. כאן מתחילים להכיר את עולם דלתות הפולימר של טלדור — מגע, גוון ומרקם.</p>
   </div>
   <div class="panel" data-i="2">
-    <div class="idx">02</div>
-    <div class="kicker">חדרי השראה</div>
-    <h1>דלתות בהקשר<br>של בית אמיתי</h1>
-    <p class="lead">לא רק דלת על קיר — סצנות מעוצבות של מטבח, פינות ישיבה ומרקמים, שמראות איך כל דגם חי בתוך חלל.</p>
+    <div class="idx">02</div><div class="kicker">חדרי השראה</div><h1>דלתות בהקשר<br>של בית אמיתי</h1>
+    <p class="lead">סצנות מעוצבות — מטבח, פינות ישיבה ומרקמים — שמראות איך כל דגם חי בתוך הבית, בכל סגנון ובכל פינה.</p>
   </div>
   <div class="panel" data-i="3">
-    <div class="idx">03</div>
-    <div class="kicker">תשומת לב לפרטים</div>
-    <h1>כל פינה<br>מתוכננת</h1>
-    <p class="lead">חיפויים, ידיות, גוונים וגימור. בטלדור הפרטים הקטנים הם אלה שעושים את ההבדל בין דלת לדלת.</p>
+    <div class="idx">03</div><div class="kicker">התאמה אישית</div><h1>דלת לכל<br>שפה עיצובית</h1>
+    <p class="lead">נורדי, מינימליסטי או טוטאל וייט. מגוון גוונים, חיפויים וגימורים שמתאימים את עצמם בדיוק לחלל שלכם — לא להפך.</p>
   </div>
   <div class="panel" data-i="4">
-    <div class="idx">04</div>
-    <div class="kicker">איכות ללא פשרות</div>
-    <h1>נבנה<br>להחזיק שנים</h1>
-    <p class="lead">חומרי גלם נבחרים וביצוע מדויק. דלת טובה מורגשת בכל פתיחה — שקטה, יציבה ומדויקת לאורך זמן.</p>
+    <div class="idx">04</div><div class="kicker">איכות ירוקה</div><h1>נבנה<br>להחזיק שנים</h1>
+    <p class="lead">דלתות פולימר עמידות במים, מחומרים ידידותיים לסביבה, עם אחריות ל-10 שנים מפני נזקי מים. איכות שמורגשת בכל פתיחה.</p>
   </div>
   <div class="panel" data-i="5">
-    <div class="idx">05</div>
-    <div class="kicker">בואו לבקר</div>
-    <h1>נשמח לראות<br>אתכם באולם</h1>
-    <a class="cta" href="tel:030000000">קבעו ביקור</a>
-    <div class="meta">
-      <div><b>כתובת</b>אזור התעשייה, ישראל</div>
-      <div><b>שעות</b>א׳–ה׳ 09:00–18:00</div>
-      <div><b>טלפון</b>03-000-0000</div>
+    <div class="idx">05</div><div class="kicker">בואו לבקר</div><h1>נשמח לראות<br>אתכם באולם</h1>
+    <div class="branches">
+      <div><b>סניף מרכז</b>הצורף 5, חולון<br>בתיאום מראש בלבד</div>
+      <div><b>סניף צפון</b>קיבוץ יסעור</div>
+      <div><b>שעות פעילות</b>ימים א׳–ה׳<br><span dir="ltr">08:00–16:00</span></div>
     </div>
+    <a class="cta" href="tel:0772309100">התקשרו · <span dir="ltr">077-2309100</span></a>
   </div>
 </div>
 
 <div class="scrollcue" id="cue">גלול<span></span></div>
 
 <div id="loader">
-  <div class="mark"></div>
-  <div class="load-name">טלדור</div>
+  <img class="logo" src="assets/logo-white.svg" alt="טלדור">
   <div class="lbar"><i id="lbarfill"></i></div>
   <div class="lpct"><span id="lpct">0%</span></div>
 </div>
 
 <script>
 /* ============================================================
-   CONFIG — 6 sections, 5 clips (one real shot each).
+   6 sections, 5 clips (one real shot each).
    clip i (shot i+1) plays during the scroll from section i -> i+1.
-   frames: frames/shot{N}/f_0001.jpg ...
 ============================================================ */
 const CLIPS    = ['shot1','shot2','shot3','shot4','shot5'];
-const NUM_CLIPS= CLIPS.length;          // 5
-const SECTIONS = NUM_CLIPS + 1;         // 6
-const LENS     = [121,121,121,121,121]; // frames per shot
-const DURATION = 4200;                  // ms — one scroll plays the whole shot
-const ease = p => -(Math.cos(Math.PI*p)-1)/2;   // easeInOutSine — gentle, natural for camera moves
-
+const NUM_CLIPS= CLIPS.length;
+const SECTIONS = NUM_CLIPS + 1;
+const LENS     = [121,121,121,121,121];
+const DURATION = 4200;
+const ease = p => -(Math.cos(Math.PI*p)-1)/2;   // easeInOutSine
 const frameURL = (vi,fi)=> `frames/${CLIPS[vi]}/f_${String(fi+1).padStart(4,'0')}.jpg`;
 
-/* DOM */
-const canvas = document.getElementById('seq');
-const ctx = canvas.getContext('2d',{alpha:false});
+const canvas=document.getElementById('seq'), ctx=canvas.getContext('2d',{alpha:false});
 const panelEls=[...document.querySelectorAll('.panel')];
 const railEl=document.getElementById('rail');
 const loader=document.getElementById('loader');
-const lbarfill=document.getElementById('lbarfill');
-const lpct=document.getElementById('lpct');
+const lbarfill=document.getElementById('lbarfill'), lpct=document.getElementById('lpct');
 const cue=document.getElementById('cue');
 
-/* rail */
 const dotEls=[];
 for(let i=0;i<SECTIONS;i++){
   const d=document.createElement('div');
@@ -163,122 +155,77 @@ for(let i=0;i<SECTIONS;i++){
   railEl.appendChild(d); dotEls.push(d);
 }
 
-/* preload */
-const store = CLIPS.map((_,i)=> new Array(LENS[i]).fill(null));
-const loaded= CLIPS.map(()=>0);
-function loadClip(vi){
-  return new Promise(res=>{
-    let done=0;
-    for(let f=0;f<LENS[vi];f++){
-      const img=new Image(); img.decoding='async';
-      img.onload=img.onerror=()=>{ store[vi][f]=img; done++; loaded[vi]=done; if(done===LENS[vi]) res(); };
-      img.src=frameURL(vi,f);
-    }
-  });
-}
-const restClip = s => Math.min(s, NUM_CLIPS-1);
-const restFrame= s => s < NUM_CLIPS ? 0 : LENS[restClip(s)]-1;
-const restImg  = s => store[restClip(s)][restFrame(s)];
+const store=CLIPS.map((_,i)=>new Array(LENS[i]).fill(null));
+const loaded=CLIPS.map(()=>0);
+function loadClip(vi){return new Promise(res=>{let done=0;for(let f=0;f<LENS[vi];f++){
+  const img=new Image();img.decoding='async';
+  img.onload=img.onerror=()=>{store[vi][f]=img;done++;loaded[vi]=done;if(done===LENS[vi])res();};
+  img.src=frameURL(vi,f);}});}
+const restClip=s=>Math.min(s,NUM_CLIPS-1);
+const restFrame=s=>s<NUM_CLIPS?0:LENS[restClip(s)]-1;
+const restImg=s=>store[restClip(s)][restFrame(s)];
 
-/* canvas */
 let vw=0,vh=0,dpr=1;
-function resize(){
-  dpr=Math.min(window.devicePixelRatio||1,2);
-  vw=window.innerWidth; vh=window.innerHeight;
-  canvas.width=Math.round(vw*dpr); canvas.height=Math.round(vh*dpr);
-  canvas.style.width=vw+'px'; canvas.style.height=vh+'px';
-  ctx.setTransform(dpr,0,0,dpr,0,0); draw();
-}
+function resize(){dpr=Math.min(window.devicePixelRatio||1,2);vw=window.innerWidth;vh=window.innerHeight;
+  canvas.width=Math.round(vw*dpr);canvas.height=Math.round(vh*dpr);
+  canvas.style.width=vw+'px';canvas.style.height=vh+'px';ctx.setTransform(dpr,0,0,dpr,0,0);draw();}
 window.addEventListener('resize',resize);
-function paint(img){
-  if(!img||!img.naturalWidth) return;
-  const iw=img.naturalWidth,ih=img.naturalHeight,ir=iw/ih,vr=vw/vh;
-  let w,h; if(ir>vr){h=vh;w=vh*ir;}else{w=vw;h=vw/ir;}
-  ctx.fillStyle='#000'; ctx.fillRect(0,0,vw,vh);
-  ctx.drawImage(img,(vw-w)/2,(vh-h)/2,w,h);
-}
-function draw(){ paint(restImg(current)); }
+function paint(img){if(!img||!img.naturalWidth)return;
+  const ir=img.naturalWidth/img.naturalHeight,vr=vw/vh;let w,h;
+  if(ir>vr){h=vh;w=vh*ir;}else{w=vw;h=vw/ir;}
+  ctx.fillStyle='#000';ctx.fillRect(0,0,vw,vh);ctx.drawImage(img,(vw-w)/2,(vh-h)/2,w,h);}
+function draw(){paint(restImg(current));}
 
-/* state */
-let current=0, busy=false, pending=null;
-function setActivePanel(i){
-  panelEls.forEach((p,k)=>p.classList.toggle('active',k===i));
-  dotEls.forEach((d,k)=>d.classList.toggle('on',k===i));
-}
-function hidePanels(){ panelEls.forEach(p=>p.classList.remove('active')); }
-function checkPending(){ if(pending!==null && !busy){ const d=pending; pending=null; goTo(d); } }
+let current=0,busy=false,pending=null;
+function setActivePanel(i){panelEls.forEach((p,k)=>p.classList.toggle('active',k===i));dotEls.forEach((d,k)=>d.classList.toggle('on',k===i));}
+function hidePanels(){panelEls.forEach(p=>p.classList.remove('active'));}
+function checkPending(){if(pending!==null&&!busy){const d=pending;pending=null;goTo(d);}}
 
-/* transition — one scroll = full shot */
 function goTo(dest){
-  if(busy||dest===current||dest<0||dest>=SECTIONS) return;
-  const from=current, down=dest>from;
-  const clip = down ? from : dest;          // clip that animates (lower index)
-  const need=[clip, restClip(dest)];
-  if(need.some(v=> loaded[v] < LENS[v])){    // not ready -> queue + load
-    pending=dest; need.forEach(v=>{ if(loaded[v]===0) loadClip(v).then(checkPending); });
-    return;
-  }
-  busy=true; hidePanels(); cue.classList.add('gone');
-  const railBar=dotEls[dest].querySelector('.bar i');
-  const last=LENS[clip]-1;
-  let t0=null;
+  if(busy||dest===current||dest<0||dest>=SECTIONS)return;
+  const from=current,down=dest>from,clip=down?from:dest,need=[clip,restClip(dest)];
+  if(need.some(v=>loaded[v]<LENS[v])){pending=dest;need.forEach(v=>{if(loaded[v]===0)loadClip(v).then(checkPending);});return;}
+  busy=true;hidePanels();cue.classList.add('gone');
+  const railBar=dotEls[dest].querySelector('.bar i'),last=LENS[clip]-1;let t0=null;
   function step(ts){
-    if(t0===null) t0=ts;
-    let p=(ts-t0)/DURATION; if(p>1)p=1;
-    const e=ease(p), fp = down ? e : 1-e;
-    const frame=Math.min(last,Math.max(0,Math.round(fp*last)));
-    paint(store[clip][frame] || store[clip][0]);
-    if(railBar) railBar.style.width=(p*100).toFixed(1)+'%';
-    if(p>=0.6 && !dotEls[dest].classList.contains('on'))
-      dotEls.forEach((d,k)=>d.classList.toggle('on',k===dest));
-    if(p<1){ requestAnimationFrame(step); }
-    else{
-      current=dest; draw(); setActivePanel(dest); busy=false;
-      if(railBar) railBar.style.width='0%';
-      checkPending();
-    }
+    if(t0===null)t0=ts;let p=(ts-t0)/DURATION;if(p>1)p=1;
+    const e=ease(p),fp=down?e:1-e,frame=Math.min(last,Math.max(0,Math.round(fp*last)));
+    paint(store[clip][frame]||store[clip][0]);
+    if(railBar)railBar.style.width=(p*100).toFixed(1)+'%';
+    if(p>=0.6&&!dotEls[dest].classList.contains('on'))dotEls.forEach((d,k)=>d.classList.toggle('on',k===dest));
+    if(p<1){requestAnimationFrame(step);}
+    else{current=dest;draw();setActivePanel(dest);busy=false;if(railBar)railBar.style.width='0%';checkPending();}
   }
   requestAnimationFrame(step);
 }
 
-/* input — one continuous swipe = exactly one section.
-   A trackpad swipe fires a burst of wheel events (+ momentum tail); we act
-   on the FIRST and stay disarmed until the wheel has been quiet for a moment,
-   so the tail can't trigger a second shot. */
-let armed=true, lastWheel=0;
+let armed=true,lastWheel=0;
 window.addEventListener('wheel',e=>{
   e.preventDefault();
-  if(Math.abs(e.deltaY)<4) return;
+  if(Math.abs(e.deltaY)<4)return;
   lastWheel=performance.now();
-  if(busy||!armed) return;
-  armed=false;
-  goTo(current + (e.deltaY>0?1:-1));
+  if(busy||!armed)return;
+  armed=false;goTo(current+(e.deltaY>0?1:-1));
 },{passive:false});
-setInterval(()=>{ if(!busy && !armed && performance.now()-lastWheel>160) armed=true; },50);
+setInterval(()=>{if(!busy&&!armed&&performance.now()-lastWheel>160)armed=true;},50);
 
 window.addEventListener('keydown',e=>{
-  if(busy) return;
-  if(['ArrowDown','PageDown',' '].includes(e.key)){ e.preventDefault(); goTo(current+1); }
-  if(['ArrowUp','PageUp'].includes(e.key)){ e.preventDefault(); goTo(current-1); }
+  if(busy)return;
+  if(['ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();goTo(current+1);}
+  if(['ArrowUp','PageUp'].includes(e.key)){e.preventDefault();goTo(current-1);}
 });
 let touchY=null;
-window.addEventListener('touchstart',e=>{ touchY=e.touches[0].clientY; },{passive:true});
-window.addEventListener('touchend',e=>{
-  if(touchY===null||busy) return;
-  const dy=touchY-e.changedTouches[0].clientY;
-  if(Math.abs(dy)>40) goTo(current+(dy>0?1:-1));
-  touchY=null;
-},{passive:true});
+window.addEventListener('touchstart',e=>{touchY=e.touches[0].clientY;},{passive:true});
+window.addEventListener('touchend',e=>{if(touchY===null||busy)return;const dy=touchY-e.changedTouches[0].clientY;if(Math.abs(dy)>40)goTo(current+(dy>0?1:-1));touchY=null;},{passive:true});
 
-/* boot */
 async function boot(){
   resize();
-  const li=setInterval(()=>{ const pct=Math.round(loaded[0]/LENS[0]*100); lbarfill.style.width=pct+'%'; lpct.textContent=pct+'%'; },60);
+  const li=setInterval(()=>{const pct=Math.round(loaded[0]/LENS[0]*100);lbarfill.style.width=pct+'%';lpct.textContent=pct+'%';},60);
   await loadClip(0);
-  clearInterval(li); lbarfill.style.width='100%'; lpct.textContent='100%';
-  current=0; draw(); setActivePanel(0);
+  clearInterval(li);lbarfill.style.width='100%';lpct.textContent='100%';
+  current=0;draw();setActivePanel(0);
   setTimeout(()=>loader.classList.add('hide'),250);
-  for(let i=1;i<NUM_CLIPS;i++) loadClip(i).then(checkPending);
+  for(let i=1;i<NUM_CLIPS;i++)loadClip(i).then(checkPending);
 }
 boot();
 </script>
